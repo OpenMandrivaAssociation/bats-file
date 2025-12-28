@@ -1,0 +1,41 @@
+From 84d16930dcf2f2c66ce3e7122d5fb494b2e05f52 Mon Sep 17 00:00:00 2001
+From: Brandon Maier <brandon.maier@collins.com>
+Date: Tue, 16 Apr 2024 14:55:32 +0000
+Subject: [PATCH] add distro packaging installer
+
+Copy the arguments from the bats-core install.sh so that bats libraries
+can be packaged in the same manner as bats-core.
+---
+ install.sh | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+ create mode 100755 install.sh
+
+diff --git a/install.sh b/install.sh
+new file mode 100755
+index 0000000..1be8f3c
+--- /dev/null
++++ b/install.sh
+@@ -0,0 +1,23 @@
++#!/usr/bin/env bash
++
++set -e
++
++BATS_ROOT="${0%/*}"
++PREFIX="${1%/}"
++LIBDIR="${2:-lib}"
++
++if [[ -z "$PREFIX" ]]; then
++  printf '%s\n' \
++    "usage: $0 <prefix> [base_libdir]" \
++    "  e.g. $0 /usr/local" \
++    "       $0 /usr/local lib64" >&2
++  exit 1
++fi
++
++BATS_LIBDIR=$PREFIX/$LIBDIR/bats/bats-file
++
++install -d -m 755 "$BATS_LIBDIR/src"
++install -m 755 "$BATS_ROOT/load.bash" "$BATS_LIBDIR"
++install -m 755 "$BATS_ROOT/src/"* "$BATS_LIBDIR/src"
++
++echo "Installed Bats File to $BATS_LIBDIR"
